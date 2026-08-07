@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AURA STUDIO — E-Commerce Storefront
 
-## Getting Started
+A premium, minimalist retail e-commerce storefront engineered with **Next.js 16 (App Router)**, **Tailwind CSS v4**, and **Zustand** featuring local storage persistent cart management and checkout flow.
 
-First, run the development server:
+🔗 **Live Demo:** [https://ecommerce-storefront-five-zeta.vercel.app](https://ecommerce-storefront-five-zeta.vercel.app)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+---
+
+## 🌟 Key Features
+
+- **Persisted Shopping Bag:** Real-time state management using Zustand with `localStorage` persistence and hydration guards.
+- **Interactive Slide-over Cart Drawer:** Instant item preview, quantity controls, free express shipping progress bar, and calculations.
+- **Product Catalog & Dynamic Route Filtering:** Deep-linked category filtering (`/products?category=...`) synchronized with browser URL parameters.
+- **Product Detail View (PDP):** Size variant selector, image galleries, product specifications, and instant add-to-bag actions.
+- **Complete Checkout System:** Order summary, tax/shipping breakdown, interactive client form validation, and simulated confirmation modals.
+- **High-End Fashion Aesthetic:** Modern dark/light minimalist retail theme, sharp typography, and responsive layouts.
+
+---
+
+## 🛠️ Tech Stack
+
+- **Framework:** Next.js 16 (App Router & Turbopack)
+- **UI & Styling:** React 19, Tailwind CSS v4, Lucide React Icons
+- **State Management:** Zustand (`zustand/middleware` with LocalStorage persist)
+- **Language:** TypeScript
+- **Deployment:** Vercel
+
+---
+
+## 📁 Project Architecture (Atomic & Domain-Driven)
+
+```text
+src/
+├── app/                  # Next.js App Router Page Routes
+│   ├── (storefront)/     # Domain Route Group (Cart, Checkout, Products)
+│   ├── globals.css       # Tailwind v4 Global Styles
+│   ├── layout.tsx        # Root Layout with Header, CartDrawer & Footer
+│   └── page.tsx          # Homepage Editorial Campaign View
+├── components/
+│   ├── ui/               # Reusable Atomic Elements (Button, Input, Card, Modal)
+│   ├── layout/           # Shared Page Structure (Header, Navbar, Footer)
+│   └── features/         # Domain-Driven Features (Cart, Products, Checkout)
+├── lib/                  # Store Constants & Utility Helpers
+├── store/                # Zustand Cart State Store
+└── types/                # Domain TypeScript Declarations
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 🚀 Getting Started Locally
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/YOUR_USERNAME/ecommerce-storefront.git
+   cd ecommerce-storefront
+   ```
 
-## Learn More
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+3. **Run development server:**
+   ```bash
+   npm run dev
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+4. **Build for production:**
+   ```bash
+   npm run build
