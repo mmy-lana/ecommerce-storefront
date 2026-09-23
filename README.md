@@ -51,7 +51,7 @@ src/
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/YOUR_USERNAME/ecommerce-storefront.git
+   git clone https://github.com/mmy-lana/ecommerce-storefront.git
    cd ecommerce-storefront
    ```
 
