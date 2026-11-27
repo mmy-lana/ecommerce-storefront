@@ -9,16 +9,67 @@ import { useCartStore } from "@/store/use-cart-store";
 import { formatCurrency } from "@/lib/utils";
 import { CheckCircle2 } from "lucide-react";
 
+export interface CheckoutFormValues {
+  email: string;
+  firstName: string;
+  lastName: string;
+  address: string;
+  city: string;
+  state: string;
+  postalCode: string;
+}
+
+export type CheckoutFormErrors = Partial<Record<keyof CheckoutFormValues, string>>;
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * Pure checkout validation (no DOM / HTML5 constraint reliance), unit-tested in
+ * `tests/checkout-validation.test.ts`. The demo never accepts card data.
+ */
+export function validateCheckoutForm(values: CheckoutFormValues): CheckoutFormErrors {
+  const errors: CheckoutFormErrors = {};
+
+  const email = values.email.trim();
+  if (!email) {
+    errors.email = "Email is required.";
+  } else if (!EMAIL_PATTERN.test(email)) {
+    errors.email = "Enter a valid email address.";
+  }
+
+  if (!values.firstName.trim()) errors.firstName = "First name is required.";
+  if (!values.lastName.trim()) errors.lastName = "Last name is required.";
+  if (!values.address.trim()) errors.address = "Address is required.";
+  if (!values.city.trim()) errors.city = "City is required.";
+  if (!values.state.trim()) errors.state = "State is required.";
+  if (!values.postalCode.trim()) errors.postalCode = "Postal code is required.";
+
+  return errors;
+}
+
+const DEMO_TEST_CARD = {
+  cardNumber: "4242 4242 4242 4242",
+  expiry: "12/34",
+  cvv: "123",
+} as const;
+
 export function CheckoutForm() {
   const router = useRouter();
+  // BUG-001: gate persisted-cart-derived rendering behind a hydration-safe
+  // mounted check (same pattern as navbar.tsx) — SSR renders the empty state
+  // and the first client render must match it until rehydration settles.
+  const isMounted = React.useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
   const { items, getSummary, clearCart } = useCartStore();
   const summary = getSummary();
 
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [isSuccessModalOpen, setIsSuccessModalOpen] = React.useState(false);
-  const [completedOrderNumber, setCompletedOrderNumber] = React.useState("");
 
-  const [formData, setFormData] = React.useState({
+  const [formData, setFormData] = React.useState<CheckoutFormValues>({
     email: "",
     firstName: "",
     lastName: "",
@@ -26,9 +77,6 @@ export function CheckoutForm() {
     city: "",
     state: "",
     postalCode: "",
-    cardNumber: "",
-    expiry: "",
-    cvv: "",
   });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -37,12 +85,11 @@ export function CheckoutForm() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (Object.keys(validateCheckoutForm(formData)).length > 0) return;
     setIsSubmitting(true);
 
-    // Simulate order placement
+    // Simulate order placement (demo only — nothing is persisted or sent)
     setTimeout(() => {
-      const orderNum = `AURA-${Math.floor(100000 + Math.random() * 900000)}`;
-      setCompletedOrderNumber(orderNum);
       setIsSubmitting(false);
       setIsSuccessModalOpen(true);
       clearCart();
@@ -54,7 +101,7 @@ export function CheckoutForm() {
     router.push("/");
   };
 
-  if (items.length === 0 && !isSuccessModalOpen) {
+  if ((!isMounted || items.length === 0) && !isSuccessModalOpen) {
     return (
       <div className="py-12 text-center space-y-4">
         <p className="text-xs uppercase tracking-widest text-zinc-500">Your shopping bag is empty.</p>
@@ -70,9 +117,9 @@ export function CheckoutForm() {
       <form onSubmit={handleSubmit} className="space-y-8">
         {/* Contact Information */}
         <div className="space-y-4">
-          <h3 className="text-xs font-bold uppercase tracking-widest text-zinc-900 dark:text-zinc-100">
+          <h2 className="text-xs font-bold uppercase tracking-widest text-zinc-900 dark:text-zinc-100">
             1. Contact Details
-          </h3>
+          </h2>
           <Input
             label="EMAIL ADDRESS"
             name="email"
@@ -86,9 +133,9 @@ export function CheckoutForm() {
 
         {/* Shipping Address */}
         <div className="space-y-4">
-          <h3 className="text-xs font-bold uppercase tracking-widest text-zinc-900 dark:text-zinc-100">
+          <h2 className="text-xs font-bold uppercase tracking-widest text-zinc-900 dark:text-zinc-100">
             2. Shipping Address
-          </h3>
+          </h2>
           <div className="grid grid-cols-2 gap-4">
             <Input
               label="FIRST NAME"
@@ -120,37 +167,48 @@ export function CheckoutForm() {
           </div>
         </div>
 
-        {/* Payment details */}
+        {/* Payment details — demo placeholders, no payment is processed (SEC-002) */}
         <div className="space-y-4">
-          <h3 className="text-xs font-bold uppercase tracking-widest text-zinc-900 dark:text-zinc-100">
+          <h2 className="text-xs font-bold uppercase tracking-widest text-zinc-900 dark:text-zinc-100">
             3. Payment Details
-          </h3>
+          </h2>
+          <div
+            role="note"
+            className="border border-amber-300 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200"
+          >
+            <span className="font-bold uppercase tracking-widest">
+              Demo — no payment is processed.
+            </span>{" "}
+            This storefront is a demo. Nothing is charged, no card data is collected, and no
+            information leaves your browser.
+          </div>
           <Input
-            label="CARD NUMBER"
+            label="CARD NUMBER (DEMO TEST CARD)"
             name="cardNumber"
-            required
-            maxLength={16}
-            placeholder="•••• •••• •••• ••••"
-            value={formData.cardNumber}
-            onChange={handleChange}
+            readOnly
+            tabIndex={-1}
+            autoComplete="off"
+            aria-label="Demo test card number, not a real card"
+            value={DEMO_TEST_CARD.cardNumber}
           />
           <div className="grid grid-cols-2 gap-4">
             <Input
-              label="EXPIRY DATE"
+              label="EXPIRY DATE (DEMO)"
               name="expiry"
-              placeholder="MM/YY"
-              required
-              value={formData.expiry}
-              onChange={handleChange}
+              readOnly
+              tabIndex={-1}
+              autoComplete="off"
+              aria-label="Demo expiry date"
+              value={DEMO_TEST_CARD.expiry}
             />
             <Input
-              label="CVV"
+              label="CVV (DEMO)"
               name="cvv"
-              maxLength={4}
-              placeholder="•••"
-              required
-              value={formData.cvv}
-              onChange={handleChange}
+              readOnly
+              tabIndex={-1}
+              autoComplete="off"
+              aria-label="Demo CVV"
+              value={DEMO_TEST_CARD.cvv}
             />
           </div>
         </div>
@@ -165,17 +223,19 @@ export function CheckoutForm() {
         </Button>
       </form>
 
-      {/* Order Confirmation Modal */}
-      <Modal isOpen={isSuccessModalOpen} onClose={handleFinish} title="ORDER CONFIRMED">
+      {/* Order Confirmation Modal — explicit simulation disclosure (BUG-003) */}
+      <Modal isOpen={isSuccessModalOpen} onClose={handleFinish} title="DEMO ORDER SIMULATED">
         <div className="text-center space-y-4 py-4">
           <div className="flex justify-center text-emerald-600">
             <CheckCircle2 size={48} />
           </div>
           <h3 className="text-base font-medium tracking-tight text-zinc-900 dark:text-zinc-50">
-            THANK YOU FOR YOUR ORDER
+            NO ORDER WAS PLACED
           </h3>
           <p className="text-xs text-zinc-500 leading-relaxed">
-            Order Reference: <span className="font-semibold text-zinc-900 dark:text-zinc-100">{completedOrderNumber}</span>. A confirmation email has been sent to your address.
+            This checkout is a demo. Your order was simulated in the browser — no payment
+            was taken, no order or order number was created, and no confirmation email
+            will be sent.
           </p>
           <Button variant="primary" onClick={handleFinish} className="w-full mt-4">
             BACK TO STOREFRONT

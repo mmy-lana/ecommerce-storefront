@@ -17,7 +17,9 @@ export const CATEGORIES = [
   { id: "accessories", name: "Accessories", slug: "accessories" },
 ] as const;
 
-// TODO: Replace mock Unsplash CDN image URLs with official high-res studio production asset URLs
+// TODO: Replace mock Unsplash CDN image URLs with official high-res studio production asset URLs.
+// Mock stock imagery is hotlinked from images.unsplash.com under the Unsplash License;
+// per-source attribution and mock-data status are documented in NOTICE and the README.
 export const MOCK_PRODUCTS: Product[] = [
   // --- OUTERWEAR (3 Items) ---
   {

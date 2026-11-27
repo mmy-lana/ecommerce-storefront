@@ -9,10 +9,18 @@ import { formatCurrency } from "@/lib/utils";
 import { ArrowRight, ShoppingBag } from "lucide-react";
 
 export default function CartPage() {
+  // BUG-001: SSR renders an empty cart; gate persisted-cart-derived rendering
+  // behind a hydration-safe mounted check (same pattern as navbar.tsx) so the
+  // first client render matches the server HTML.
+  const isMounted = React.useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
   const { items, getSummary } = useCartStore();
   const summary = getSummary();
 
-  if (items.length === 0) {
+  if (!isMounted || items.length === 0) {
     return (
       <div className="mx-auto max-w-7xl px-4 py-24 text-center space-y-4">
         <ShoppingBag size={48} className="mx-auto text-zinc-300 dark:text-zinc-700" />

@@ -1,5 +1,28 @@
 @import "tailwindcss";
 
+/*
+ * A11Y-004: contrast tokens.
+ * Default zinc-400 (#9f9fa9, 2.62:1 on white) and emerald-600 (#059669,
+ * 3.76:1 on white) fail WCAG 1.4.3 for small text in the light scheme.
+ * Raising the token values here fixes every consumer (footer legal row,
+ * section labels, drawer status text, placeholders) to >= 4.5:1 on light
+ * surfaces, while the dark scheme keeps the lighter originals that already
+ * clear 4.5:1 on near-black surfaces. These un-layered rules override
+ * Tailwind's generated theme-layer variables.
+ */
+:root {
+  --color-zinc-400: #71717a; /* 4.84:1 on #ffffff */
+  --color-emerald-600: #047857; /* 5.47:1 on #ffffff */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-zinc-400: #a1a1aa; /* 7.8:1 on #09090b */
+    --color-zinc-500: #8b8b94; /* 5.9:1 on #09090b (default 4.12:1 fails) */
+    --color-emerald-600: #059669; /* 5.3:1 on #09090b */
+  }
+}
+
 body {
   background-color: #ffffff;
   color: #18181b;

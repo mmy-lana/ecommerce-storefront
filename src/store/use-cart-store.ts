@@ -8,6 +8,10 @@ import {
   STANDARD_SHIPPING_COST,
 } from "@/lib/constants";
 
+// BUG-004: hard cap on units per line — the mock catalog has no stock counts,
+// so this bound stands in for inventory until a real backend exists.
+export const MAX_ITEM_QUANTITY = 10;
+
 interface CartStore {
   items: CartItem[];
   isOpen: boolean;
@@ -32,6 +36,11 @@ export const useCartStore = create<CartStore>()(
       isOpen: false,
 
       addItem: (product, variant, quantity = 1) => {
+        // BUG-004: out-of-stock variants are not sellable.
+        if (!variant.inStock) return;
+
+        const requested = Number.isFinite(quantity) ? Math.floor(quantity) : 1;
+        const clampedQuantity = Math.min(Math.max(requested, 1), MAX_ITEM_QUANTITY);
         const cartItemId = `${product.id}-${variant.id}`;
         const existingItems = get().items;
         const existingItemIndex = existingItems.findIndex(
@@ -39,15 +48,22 @@ export const useCartStore = create<CartStore>()(
         );
 
         if (existingItemIndex > -1) {
+          const existingItem = existingItems[existingItemIndex];
           const updatedItems = [...existingItems];
-          updatedItems[existingItemIndex].quantity += quantity;
+          updatedItems[existingItemIndex] = {
+            ...existingItem,
+            quantity: Math.min(
+              existingItem.quantity + clampedQuantity,
+              MAX_ITEM_QUANTITY
+            ),
+          };
           set({ items: updatedItems, isOpen: true });
         } else {
           const newItem: CartItem = {
             id: cartItemId,
             product,
             selectedVariant: variant,
-            quantity,
+            quantity: clampedQuantity,
             addedAt: Date.now(),
           };
           set({ items: [...existingItems, newItem], isOpen: true });
@@ -66,9 +82,25 @@ export const useCartStore = create<CartStore>()(
           return;
         }
 
+        const item = get().items.find((item) => item.id === cartItemId);
+        if (!item) return;
+
+        // BUG-004: clamp to [1, MAX_ITEM_QUANTITY]; an out-of-stock line can be
+        // reduced or removed but never increased past what is already in the bag.
+        const requested = Number.isFinite(quantity) ? Math.floor(quantity) : 1;
+        const cap = item.selectedVariant.inStock
+          ? MAX_ITEM_QUANTITY
+          : item.quantity;
+        const clampedQuantity = Math.min(
+          Math.max(requested, 1),
+          Math.max(1, cap)
+        );
+
         set({
           items: get().items.map((item) =>
-            item.id === cartItemId ? { ...item, quantity } : item
+            item.id === cartItemId
+              ? { ...item, quantity: clampedQuantity }
+              : item
           ),
         });
       },

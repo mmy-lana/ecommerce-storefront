@@ -72,7 +72,7 @@ export function CartItem({ item }: CartItemProps) {
           <button
             type="button"
             onClick={() => removeItem(item.id)}
-            className="text-zinc-400 hover:text-red-600 transition-colors"
+            className="flex h-11 w-11 items-center justify-center text-zinc-400 hover:text-red-600 transition-colors"
             aria-label="Remove item"
           >
             <Trash2 size={15} />

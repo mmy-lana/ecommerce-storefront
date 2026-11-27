@@ -3,7 +3,6 @@ import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { MOCK_PRODUCTS, STORE_NAME } from "@/lib/constants";
 import { ProductGrid } from "@/components/features/products/product-grid";
-import { Button } from "@/components/ui/button";
 
 export default function HomePage() {
   const featuredProducts = MOCK_PRODUCTS.filter((p) => p.featured);

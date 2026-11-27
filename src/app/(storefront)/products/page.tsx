@@ -71,8 +71,9 @@ function CatalogContent() {
 
         {/* Sort selector */}
         <div className="flex items-center space-x-2">
-          <span className="text-[11px] uppercase tracking-wider text-zinc-500">SORT:</span>
+          <label htmlFor="catalog-sort" className="text-[11px] uppercase tracking-wider text-zinc-500">SORT:</label>
           <select
+            id="catalog-sort"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortOption)}
             className="border border-zinc-200 bg-transparent px-3 py-1.5 text-xs text-zinc-900 focus:outline-none dark:border-zinc-800 dark:text-zinc-100"

@@ -1,0 +1,54 @@
+AURA STUDIO — E-Commerce Storefront
+Copyright (c) 2026 Muhammad Maulana Yusuf
+
+This project is licensed under the MIT License — see the LICENSE file.
+The `license` field in package.json is set to "MIT" for machine-readable
+tooling (GitHub license detection, SBOM generators).
+
+================================================================================
+Image attribution (LIC-002)
+================================================================================
+
+All product and hero imagery in this project is hotlinked from the Unsplash
+CDN (images.unsplash.com) and used under the Unsplash License
+(https://unsplash.com/license):
+
+  - The Unsplash License grants an irrevocable, nonexclusive, worldwide
+    copyright license to download, copy, modify, distribute, perform, and use
+    photos from Unsplash for free, including for commercial purposes, without
+    permission from or attribution to the photographer or Unsplash.
+  - Attribution is appreciated by Unsplash and the photographers, and is
+    provided here as good practice.
+  - Per-photo photographer credits were not traceable from the repository
+    alone (the mock catalog stores CDN URLs only); each image remains the
+    copyright of its respective Unsplash photographer.
+
+Source of the images in this project:
+
+  - src/lib/constants.ts — 24 images.unsplash.com URLs across 12 mock
+    products (2 per product: primary + hover/alternate).
+  - src/app/page.tsx — 1 hero image from images.unsplash.com.
+
+The photos are placeholders mapped to fictional products in a mock catalog;
+they do not depict the named products. See the TODO marker in
+src/lib/constants.ts regarding replacement with owned production assets.
+
+================================================================================
+Demo / mock data disclosure
+================================================================================
+
+The product catalog (names, prices, variants, descriptions) is bundled mock
+data (src/lib/constants.ts). The checkout flow is a simulation: no payment is
+processed, no card data is collected or transmitted, no order is created, and
+no confirmation email is sent. Nothing leaves the browser.
+
+================================================================================
+Dependency licensing note
+================================================================================
+
+Dependency licenses are dominated by MIT/ISC/Apache-2.0. Notable upstream
+licenses among locked dependencies (see package-lock.json): LGPL-3.0-or-later
+(sharp / @img/sharp-libvips-* native libraries, dynamically linked),
+MPL-2.0 (lightningcss, axe-core — file-level copyleft, build/dev tooling),
+and one CC-BY-4.0 package (retain attribution if redistributing). No
+incompatible license was identified for this project's source distribution.

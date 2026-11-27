@@ -14,6 +14,57 @@ export function CartDrawer() {
   const items = useCartStore((state) => state.items);
   const summary = useCartStore((state) => state.getSummary)();
 
+  const panelRef = React.useRef<HTMLDivElement>(null);
+  const triggerRef = React.useRef<HTMLElement | null>(null);
+
+  // A11Y-002: dialog keyboard contract — Escape close, focus trap, focus
+  // restore, and background scroll lock while the drawer is open.
+  React.useEffect(() => {
+    if (!isOpen) return;
+
+    triggerRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    panelRef.current?.focus();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeCart();
+        return;
+      }
+      if (e.key !== "Tab") return;
+
+      const panel = panelRef.current;
+      if (!panel) return;
+      const focusables = panel.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+
+      if (e.shiftKey) {
+        if (active === first || !panel.contains(active)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !panel.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      triggerRef.current?.focus();
+    };
+  }, [isOpen, closeCart]);
+
   if (!isOpen) return null;
 
   return (
@@ -22,18 +73,28 @@ export function CartDrawer() {
       <div
         className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
         onClick={closeCart}
+        aria-hidden="true"
       />
 
       <div className="fixed inset-y-0 right-0 flex max-w-full pl-10">
-        <div className="w-screen max-w-md border-l border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 shadow-2xl flex flex-col">
+        <div
+          ref={panelRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="cart-drawer-title"
+          tabIndex={-1}
+          className="w-screen max-w-md border-l border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 shadow-2xl flex flex-col focus:outline-none"
+        >
           {/* Header */}
           <div className="flex items-center justify-between p-6 border-b border-zinc-100 dark:border-zinc-800">
-            <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+            <h2 id="cart-drawer-title" className="text-xs font-bold uppercase tracking-[0.2em] text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
               <ShoppingBag size={16} /> SHOPPING BAG ({summary.itemCount})
             </h2>
             <button
+              type="button"
               onClick={closeCart}
-              className="text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
+              aria-label="Close"
+              className="p-2 text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
             >
               <X size={20} />
             </button>
@@ -88,6 +149,12 @@ export function CartDrawer() {
                 <div className="flex justify-between text-zinc-600 dark:text-zinc-400">
                   <span>Estimated Shipping</span>
                   <span>{summary.shipping === 0 ? "FREE" : formatCurrency(summary.shipping)}</span>
+                </div>
+                {/* BUG-002: the total always included 8% tax — show the row so the
+                    displayed components sum exactly to the displayed total. */}
+                <div className="flex justify-between text-zinc-600 dark:text-zinc-400">
+                  <span>Estimated Tax</span>
+                  <span>{formatCurrency(summary.tax)}</span>
                 </div>
                 <div className="flex justify-between text-sm font-semibold text-zinc-900 dark:text-zinc-100 pt-2 border-t border-zinc-200 dark:border-zinc-800">
                   <span>Total</span>
