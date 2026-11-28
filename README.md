@@ -2,11 +2,11 @@
 
 A premium, minimalist retail e-commerce storefront engineered with **Next.js 16 (App Router)**, **Tailwind CSS v4**, and **Zustand** featuring local storage persistent cart management and checkout flow.
 
-🔗 **Live Demo:** [https://ecommerce-storefront-five-zeta.vercel.app](https://ecommerce-storefront-five-zeta.vercel.app)
+**Live Demo:** [https://ecommerce-storefront-five-zeta.vercel.app](https://ecommerce-storefront-five-zeta.vercel.app)
 
 ---
 
-## 🌟 Key Features
+## Key Features
 
 - **Persisted Shopping Bag:** Real-time state management using Zustand with `localStorage` persistence and hydration-safe mounted-state guards (the server-rendered empty state is shown until rehydration settles).
 - **Interactive Slide-over Cart Drawer:** Instant item preview, quantity controls, free express shipping progress bar, and full tax/shipping calculations.
@@ -17,7 +17,7 @@ A premium, minimalist retail e-commerce storefront engineered with **Next.js 16 
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 - **Framework:** Next.js 16 (App Router & Turbopack)
 - **UI & Styling:** React 19, Tailwind CSS v4, Lucide React Icons
@@ -27,7 +27,7 @@ A premium, minimalist retail e-commerce storefront engineered with **Next.js 16 
 
 ---
 
-## 📁 Project Architecture (Atomic & Domain-Driven)
+## Project Architecture (Atomic & Domain-Driven)
 
 ```text
 src/
@@ -47,7 +47,7 @@ src/
 
 ---
 
-## 🚀 Getting Started Locally
+## Getting Started Locally
 
 1. **Clone the repository:**
    ```bash
@@ -87,11 +87,11 @@ src/
 
 ### Deployment
 
-The live demo is deployed on **Vercel**. Push to `main` (or open a pull request for a preview deployment) and Vercel builds with the default Next.js preset (`next build` → `next start`). No extra configuration is required — `next.config.ts` is intentionally minimal.
+The live demo is deployed on **Vercel**. Push to `main` (or open a pull request for a preview deployment) and Vercel builds with the default Next.js preset (`next build` → `next start`). No extra configuration is required — `next.config.ts` only allows the Unsplash image host (`images.unsplash.com`) and adds baseline security headers (report-only CSP, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`).
 
 ---
 
-## 📜 License & Attribution
+## License & Attribution
 
 - **Code:** [MIT](./LICENSE) — Copyright © 2026 Muhammad Maulana Yusuf. The `license` field in `package.json` is set to `"MIT"` for machine-readable tooling (GitHub license detection, SBOM generators).
 - **Product & hero imagery:** stock photos hotlinked from [Unsplash](https://unsplash.com) (`images.unsplash.com`) under the [Unsplash License](https://unsplash.com/license) — free to use with attribution appreciated. Per-photo credits are collected in [NOTICE](./NOTICE). The photos are placeholders and do not depict the named products.
